@@ -2,14 +2,8 @@ import { Game } from '../app/models/game.models';
 import { GameHub } from '../app/services/game-hub';
 
 /** Test double for {@link GameHub}: no network; `push` simulates a server message. */
-export class FakeGameHub implements Pick<
-  GameHub,
-  'onGameUpdated' | 'onReconnected' | 'join' | 'leave' | 'requestAiMove'
-> {
+export class FakeGameHub implements Pick<GameHub, 'onGameUpdated' | 'onReconnected' | 'join' | 'leave'> {
   private gameUpdated?: (game: Game) => void;
-
-  /** Game ids passed to `requestAiMove`. */
-  readonly aiMoveRequests: string[] = [];
 
   /** What `join` resolves to. */
   snapshot: Game | null = null;
@@ -25,10 +19,6 @@ export class FakeGameHub implements Pick<
   }
 
   async leave(): Promise<void> {}
-
-  async requestAiMove(gameId: string): Promise<void> {
-    this.aiMoveRequests.push(gameId);
-  }
 
   push(game: Game): void {
     this.gameUpdated?.(game);

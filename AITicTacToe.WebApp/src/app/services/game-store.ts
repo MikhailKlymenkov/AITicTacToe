@@ -52,14 +52,16 @@ export class GameStore {
       this.connection() === 'online',
   );
 
-  /** Whether the AI is working on its move: its turn, and it has not reported a failure. */
+  /** Whether the AI is working on its move. A failed AI turn aborts the game, which ends this. */
   readonly aiThinking = computed(
     () =>
       this.game()?.status === 'InProgress' &&
       this.currentPlayer()?.kind === 'Ai' &&
-      !this.game()?.aiFailure &&
       this.connection() === 'online',
   );
+
+  /** Whether starting a new game would throw away a game that could still be played. */
+  readonly gameInProgress = computed(() => this.game()?.status === 'InProgress');
 
   async init(): Promise<void> {
     this.connection.set('connecting');
@@ -89,14 +91,6 @@ export class GameStore {
   private async subscribe(gameId: string): Promise<void> {
     const snapshot = await this.hub.join(gameId);
     if (snapshot) this.apply(snapshot);
-  }
-
-  /** Asks the AI to try its turn again after it failed (see `Game.aiFailure`). */
-  async retryAiMove(): Promise<void> {
-    const game = this.game();
-    if (!game?.aiFailure) return;
-
-    await this.run(() => this.hub.requestAiMove(game.id));
   }
 
   /**

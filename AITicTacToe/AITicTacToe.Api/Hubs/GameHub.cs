@@ -28,14 +28,4 @@ public sealed class GameHub(IGameService games) : Hub<IGameClient>
     }
 
     public Task LeaveGame(Guid gameId) => Groups.RemoveFromGroupAsync(Context.ConnectionId, GroupName(gameId));
-
-    /// <summary>
-    /// Retries a failed AI turn. Subscribers receive the cleared state now and the outcome of the retry later,
-    /// both as <see cref="IGameClient.GameUpdated"/>.
-    /// </summary>
-    public async Task RequestAiMove(Guid gameId)
-    {
-        if (games.RetryAiTurn(gameId) is { } state)
-            await Clients.Group(GroupName(gameId)).GameUpdated(GameDto.From(state));
-    }
 }

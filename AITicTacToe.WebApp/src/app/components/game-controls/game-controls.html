@@ -11,7 +11,11 @@
 </div>
 <p class="note">The AI is not connected yet in this phase, so it does not make moves.</p>
 
-<button type="button" class="primary" (click)="confirmNewGame.open()">New game</button>
+<!-- Confirm only when a game that can still be played would be lost. -->
+<button
+  type="button" class="primary"
+  (click)="store.gameInProgress() ? confirmNewGame.open() : store.newGame()"
+>New game</button>
 
 <app-confirm-dialog
   #confirmNewGame

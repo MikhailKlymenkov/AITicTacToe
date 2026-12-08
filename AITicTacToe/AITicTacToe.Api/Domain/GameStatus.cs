@@ -1,7 +1,7 @@
 namespace AITicTacToe.Api.Domain;
 
 /// <summary>
-/// Only <see cref="InProgress"/> is produced in phase 1. The remaining values are part of the
+/// Phase 1 produces only <see cref="InProgress"/> and <see cref="Aborted"/>. The win and draw values are part of the
 /// contract so the Frontend can already render them once win detection exists.
 /// </summary>
 public enum GameStatus
@@ -9,5 +9,8 @@ public enum GameStatus
     InProgress,
     XWon,
     OWon,
-    Draw
+    Draw,
+
+    /// <summary>The AI could not take its turn (see <see cref="GameSnapshot.AiFailure"/>); a new game must be started.</summary>
+    Aborted
 }

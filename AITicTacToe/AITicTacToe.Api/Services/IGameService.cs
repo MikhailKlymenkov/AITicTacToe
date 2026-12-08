@@ -20,12 +20,9 @@ public interface IGameService
     MoveResult MakeMove(Guid id, int row, int column);
 
     /// <summary>
-    /// Lets the AI take its turn. Returns the state to tell clients about: after the AI's move, or with
-    /// <see cref="GameSnapshot.AiFailure"/> set when it could not move. Returns <c>null</c> when there is
-    /// nothing to report (not the AI's turn, or the game changed in the meantime).
+    /// Lets the AI take its turn. Returns the state to tell clients about: after the AI's move, or
+    /// <see cref="GameStatus.Aborted"/> with <see cref="GameSnapshot.AiFailure"/> set when it could not move.
+    /// Returns <c>null</c> when there is nothing to report (not the AI's turn, or the game changed in the meantime).
     /// </summary>
     Task<GameSnapshot?> PlayAiTurnAsync(Guid id, CancellationToken cancellationToken);
-
-    /// <summary>Clears a failed AI turn and schedules it again. Returns <c>null</c> if the game does not exist.</summary>
-    GameSnapshot? RetryAiTurn(Guid id);
 }

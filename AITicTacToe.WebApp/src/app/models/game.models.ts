@@ -6,10 +6,11 @@ export const WIN_LENGTH = 5;
 
 export type PlayerSymbol = 'X' | 'O';
 export type Cell = PlayerSymbol | null;
-export type GameStatus = 'InProgress' | 'XWon' | 'OWon' | 'Draw';
+/** `Aborted`: the AI could not take its turn (see `Game.aiFailure`); a new game must be started. */
+export type GameStatus = 'InProgress' | 'XWon' | 'OWon' | 'Draw' | 'Aborted';
 export type PlayerKind = 'Human' | 'Ai';
 
-/** Why the AI could not take its turn; the game waits for a retry. */
+/** Why the AI could not take its turn. The failure ends the game. */
 export type AiMoveFailureReason = 'NoMove' | 'InvalidMove' | 'Error';
 
 export interface Player {
@@ -26,7 +27,7 @@ export interface Game {
   status: GameStatus;
   currentPlayer: PlayerSymbol;
   moveCount: number;
-  /** Set when the AI could not take its turn. */
+  /** Why the AI could not take its turn; set only when `status` is `Aborted`. */
   aiFailure: AiMoveFailureReason | null;
   /** Ordered by turn: the X player first. */
   players: Player[];

@@ -1,6 +1,6 @@
 namespace AITicTacToe.Api.Domain;
 
-/// <summary>Why the AI could not take its turn. The game waits for a retry.</summary>
+/// <summary>Why the AI could not take its turn. The failure ends the game (<see cref="GameStatus.Aborted"/>).</summary>
 public enum AiMoveFailureReason
 {
     /// <summary>The engine returned no move.</summary>

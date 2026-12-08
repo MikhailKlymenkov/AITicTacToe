@@ -56,11 +56,11 @@ public sealed class InMemoryGameService(
         catch (Exception ex) when (!cancellationToken.IsCancellationRequested)
         {
             logger.LogError(ex, "AI engine failed in game {GameId}", id);
-            return game.RecordAiFailure(AiMoveFailureReason.Error, before.Version);
+            return game.AbortOnAiFailure(AiMoveFailureReason.Error, before.Version);
         }
 
         if (move is not { } position)
-            return game.RecordAiFailure(AiMoveFailureReason.NoMove, before.Version);
+            return game.AbortOnAiFailure(AiMoveFailureReason.NoMove, before.Version);
 
         var (error, after) = game.TryPlace(game.AiSymbol, position.Row, position.Column, expectedVersion: before.Version);
         switch (error)
@@ -71,22 +71,12 @@ public sealed class InMemoryGameService(
             case MoveError.OutOfBounds or MoveError.CellOccupied:
                 logger.LogWarning("AI engine chose an invalid cell ({Row}, {Column}) in game {GameId}: {Error}",
                     position.Row, position.Column, id, error);
-                return game.RecordAiFailure(AiMoveFailureReason.InvalidMove, before.Version);
+                return game.AbortOnAiFailure(AiMoveFailureReason.InvalidMove, before.Version);
 
             default:
                 // The game moved on (or ended) while the engine was thinking; clients already have that state.
                 return null;
         }
-    }
-
-    public GameSnapshot? RetryAiTurn(Guid id)
-    {
-        if (!_games.TryGetValue(id, out var game))
-            return null;
-
-        var state = game.ClearAiFailure();
-        ScheduleAiTurnIfDue(state);
-        return state;
     }
 
     private static bool IsAiTurn(GameSnapshot state) => state.Status == GameStatus.InProgress && !state.IsHumanTurn;

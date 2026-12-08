@@ -37,7 +37,7 @@ public sealed class GameSnapshot
     public GameStatus Status { get; }
     public int MoveCount { get; }
 
-    /// <summary>Set when the AI's last attempt at its turn failed; cleared by the next move or a retry.</summary>
+    /// <summary>Why the AI could not take its turn; set only when <see cref="Status"/> is <see cref="GameStatus.Aborted"/>.</summary>
     public AiMoveFailureReason? AiFailure { get; }
 
     public bool IsHumanTurn => CurrentPlayer == HumanSymbol;

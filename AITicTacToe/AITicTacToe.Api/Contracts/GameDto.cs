@@ -3,7 +3,7 @@ using AITicTacToe.Api.Domain;
 namespace AITicTacToe.Api.Contracts;
 
 /// <param name="Version">Increases with every change; clients keep the state with the highest version.</param>
-/// <param name="AiFailure">Set when the AI could not take its turn; the client can retry via the hub.</param>
+/// <param name="AiFailure">Why the AI could not take its turn; set only when <paramref name="Status"/> is Aborted.</param>
 /// <param name="Players">Ordered by turn: the X player first.</param>
 /// <param name="Cells">Row-major 8×8 grid; each cell is <c>null</c> (empty), <c>"X"</c> or <c>"O"</c>.</param>
 public sealed record GameDto(

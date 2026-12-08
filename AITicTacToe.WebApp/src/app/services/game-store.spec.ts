@@ -2,25 +2,12 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { FakeGameHub, provideFakeGameHub } from '../../testing/fake-game-hub';
-import { BOARD_SIZE, Cell, Game } from '../models/game.models';
+import { makeGame } from '../../testing/make-game';
 import { GameStore } from './game-store';
 
-function makeGame(overrides: Partial<Game> = {}): Game {
-  return {
-    id: 'game-1',
-    version: 0,
-    status: 'InProgress',
-    currentPlayer: 'X',
-    moveCount: 0,
-    aiFailure: null,
-    players: [
-      { symbol: 'X', name: 'You', kind: 'Human' },
-      { symbol: 'O', name: 'AI', kind: 'Ai' },
-    ],
-    cells: Array.from({ length: BOARD_SIZE }, () => Array<Cell>(BOARD_SIZE).fill(null)),
-    ...overrides,
-  };
-}
+/** The state the Backend pushes when the AI could not answer the human's first move. */
+const aborted = (version: number) =>
+  makeGame({ version, moveCount: 1, currentPlayer: 'O', status: 'Aborted', aiFailure: 'NoMove' });
 
 describe('GameStore', () => {
   let store: GameStore;
@@ -70,28 +57,15 @@ describe('GameStore', () => {
     expect(store.game()?.moveCount).toBe(1);
   });
 
-  it('keeps an AI failure pushed before the response to the human move arrives', async () => {
+  it('keeps an aborted game pushed before the response to the human move arrives', async () => {
     const move = store.play(0, 0);
     // The AI fails instantly: its push (version 2) overtakes the HTTP response (version 1).
-    hub.push(makeGame({ version: 2, moveCount: 1, currentPlayer: 'O', aiFailure: 'NoMove' }));
+    hub.push(aborted(2));
     http.expectOne('/api/games/game-1/moves').flush(makeGame({ version: 1, moveCount: 1, currentPlayer: 'O' }));
     await move;
 
+    expect(store.game()?.status).toBe('Aborted');
     expect(store.game()?.aiFailure).toBe('NoMove');
-  });
-
-  it('retries a failed AI turn through the hub', async () => {
-    hub.push(makeGame({ version: 1, moveCount: 1, currentPlayer: 'O', aiFailure: 'Error' }));
-
-    await store.retryAiMove();
-
-    expect(hub.aiMoveRequests).toEqual(['game-1']);
-  });
-
-  it('does not request an AI move when nothing failed', async () => {
-    await store.retryAiMove();
-
-    expect(hub.aiMoveRequests).toEqual([]);
   });
 
   it('reports the AI as thinking on its turn until it fails', () => {
@@ -100,7 +74,16 @@ describe('GameStore', () => {
     hub.push(makeGame({ version: 1, moveCount: 1, currentPlayer: 'O' }));
     expect(store.aiThinking()).toBe(true);
 
-    hub.push(makeGame({ version: 2, moveCount: 1, currentPlayer: 'O', aiFailure: 'NoMove' }));
+    hub.push(aborted(2));
     expect(store.aiThinking()).toBe(false);
+  });
+
+  it('ends the game when the AI fails', () => {
+    expect(store.gameInProgress()).toBe(true);
+
+    hub.push(aborted(1));
+
+    expect(store.gameInProgress()).toBe(false);
+    expect(store.canPlay()).toBe(false);
   });
 });

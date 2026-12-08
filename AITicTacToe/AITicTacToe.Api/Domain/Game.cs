@@ -53,7 +53,6 @@ public sealed class Game
                 _cells[row, column] = player;
                 _moveCount++;
                 _currentPlayer = GameRules.Opponent(player);
-                _aiFailure = null;
                 _version++;
             }
 
@@ -62,33 +61,19 @@ public sealed class Game
     }
 
     /// <summary>
-    /// Records that the AI could not take its turn. Ignored (returns <c>null</c>) if the game changed since
-    /// <paramref name="expectedVersion"/> or it is not the AI's turn.
+    /// Ends the game because the AI could not take its turn (<see cref="GameStatus.Aborted"/>). Ignored (returns
+    /// <c>null</c>) if the game changed since <paramref name="expectedVersion"/> or it is not the AI's turn.
     /// </summary>
-    public GameSnapshot? RecordAiFailure(AiMoveFailureReason reason, long expectedVersion)
+    public GameSnapshot? AbortOnAiFailure(AiMoveFailureReason reason, long expectedVersion)
     {
         lock (_sync)
         {
             if (_version != expectedVersion || _status != GameStatus.InProgress || _currentPlayer != AiSymbol)
                 return null;
 
+            _status = GameStatus.Aborted;
             _aiFailure = reason;
             _version++;
-            return CreateSnapshot();
-        }
-    }
-
-    /// <summary>Clears a recorded AI failure so the AI's turn can be retried.</summary>
-    public GameSnapshot ClearAiFailure()
-    {
-        lock (_sync)
-        {
-            if (_aiFailure is not null)
-            {
-                _aiFailure = null;
-                _version++;
-            }
-
             return CreateSnapshot();
         }
     }

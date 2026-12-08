@@ -3,7 +3,7 @@
 @if (aiFailureDetail(); as detail) {
   <div class="ai-failure" role="alert">
     <p>{{ detail }}</p>
-    <button type="button" (click)="store.retryAiMove()">Retry</button>
+    <button type="button" (click)="store.newGame()">New game</button>
   </div>
 }
 

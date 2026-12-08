@@ -18,8 +18,8 @@ export class GameStatus {
       case 'XWon': return 'X wins!';
       case 'OWon': return 'O wins!';
       case 'Draw': return "It's a draw";
+      case 'Aborted': return 'Game over: the AI could not make a move';
       default:
-        if (game.aiFailure) return 'The AI could not make a move';
         return this.store.currentPlayer()?.kind === 'Human'
           ? `Your turn (${game.currentPlayer})`
           : `AI's turn (${game.currentPlayer})`;

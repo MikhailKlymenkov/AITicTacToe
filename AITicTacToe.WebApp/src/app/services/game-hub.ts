@@ -37,12 +37,6 @@ export class GameHub {
     }
   }
 
-  /** Retries a failed AI turn. The cleared state and the outcome both arrive as `GameUpdated`. */
-  async requestAiMove(gameId: string): Promise<void> {
-    await this.ensureConnected();
-    await this.connection.invoke('RequestAiMove', gameId);
-  }
-
   private async ensureConnected(): Promise<void> {
     if (this.connection.state === HubConnectionState.Disconnected) {
       this.starting ??= this.connection.start().finally(() => (this.starting = null));

@@ -35,7 +35,7 @@ public class GamesController(IGameService games) : ControllerBase
             MoveError.OutOfBounds => Problem("The cell is outside the board.", statusCode: StatusCodes.Status400BadRequest),
             MoveError.CellOccupied => Problem("The cell is already occupied.", statusCode: StatusCodes.Status409Conflict),
             MoveError.NotYourTurn => Problem("It is not your turn.", statusCode: StatusCodes.Status409Conflict),
-            MoveError.GameFinished => Problem("The game is already finished.", statusCode: StatusCodes.Status409Conflict),
+            MoveError.GameFinished => Problem("The game is over.", statusCode: StatusCodes.Status409Conflict),
             _ => Problem()
         };
     }
