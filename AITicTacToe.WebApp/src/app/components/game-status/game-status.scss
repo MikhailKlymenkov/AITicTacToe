@@ -1,0 +1,28 @@
+.headline { margin: 0 0 12px; font-size: 1.25rem; font-weight: 700; }
+
+.facts {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 0;
+
+  div { padding: 8px 10px; border-radius: 10px; background: rgb(255 255 255 / 0.08); }
+  dt { font-size: 0.75rem; opacity: 0.75; }
+  dd { margin: 2px 0 0; font-weight: 600; white-space: nowrap; }
+}
+
+.error {
+  margin: 12px 0 0; padding: 8px 12px; border-radius: 10px;
+  background: rgb(127 29 29 / 0.85); font-size: 0.9rem;
+}
+
+.ai-failure {
+  display: flex; align-items: center; gap: 12px; margin: 0 0 12px; padding: 8px 8px 8px 12px;
+  border-radius: 10px; background: rgb(0 0 0 / 0.25); box-shadow: inset 3px 0 0 var(--accent);
+
+  p { flex: 1; margin: 0; font-size: 0.9rem; }
+
+  button {
+    padding: 6px 14px; border: 0; border-radius: 8px; font: inherit; font-weight: 700;
+    color: #3b2f00; background: var(--accent); cursor: pointer;
+
+    &:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+  }
+}

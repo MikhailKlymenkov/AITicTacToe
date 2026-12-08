@@ -1,0 +1,37 @@
+dialog {
+  width: min(400px, calc(100vw - 32px));
+  padding: 0;
+  border: 0;
+  border-radius: 20px;
+  color: #0f172a;
+  background: #fff;
+  box-shadow: 0 24px 60px -12px rgb(0 0 0 / 0.5);
+
+  &::backdrop {
+    background: rgb(5 30 15 / 0.55);
+    backdrop-filter: blur(3px);
+  }
+
+  &[open] { animation: pop 0.15s ease-out; }
+}
+
+.content { padding: 24px; }
+
+h2 { margin: 0 0 8px; font-size: 1.25rem; }
+p { margin: 0; color: #475569; }
+
+.actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 24px; }
+
+button {
+  padding: 10px 18px; border: 0; border-radius: 12px; font: inherit; font-weight: 700; cursor: pointer;
+
+  &:focus-visible { outline: 3px solid #16a34a; outline-offset: 2px; }
+}
+
+.secondary { color: #14532d; background: #ecfdf3; &:hover { background: #dcfce7; } }
+.primary { color: #3b2f00; background: var(--accent); box-shadow: 0 3px 0 rgb(0 0 0 / 0.2); }
+
+@keyframes pop {
+  from { opacity: 0; transform: scale(0.96); }
+  to { opacity: 1; transform: none; }
+}

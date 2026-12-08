@@ -1,0 +1,22 @@
+<span class="label" id="first-move-label">First move (plays X)</span>
+<div class="group" role="radiogroup" aria-labelledby="first-move-label">
+  @for (option of firstPlayerOptions; track option.value) {
+    <button
+      type="button" role="radio"
+      [class.selected]="store.firstPlayer() === option.value"
+      [attr.aria-checked]="store.firstPlayer() === option.value"
+      (click)="store.firstPlayer.set(option.value)"
+    >{{ option.label }}</button>
+  }
+</div>
+<p class="note">The AI is not connected yet in this phase, so it does not make moves.</p>
+
+<button type="button" class="primary" (click)="confirmNewGame.open()">New game</button>
+
+<app-confirm-dialog
+  #confirmNewGame
+  heading="Start a new game?"
+  message="The current game will be lost."
+  confirmLabel="Start new game"
+  (confirmed)="store.newGame()"
+/>

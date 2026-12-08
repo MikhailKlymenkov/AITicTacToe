@@ -1,0 +1,43 @@
+<header class="header">
+  <h1>Tic-Tac-Toe</h1>
+</header>
+
+<main class="layout">
+  <section class="board-area" aria-label="Board">
+    <app-board
+      [cells]="store.cells()"
+      [disabled]="!store.canPlay()"
+      [inactive]="store.connection() !== 'online' || store.game()?.status !== 'InProgress'"
+      (cellSelected)="onCellSelected($event)"
+    />
+  </section>
+
+  <aside class="sidebar">
+    <section class="panel">
+      <h2>Players</h2>
+      @if (store.game(); as game) {
+        <div class="players">
+          @for (player of game.players; track player.symbol) {
+            <app-player-card
+              [player]="player"
+              [active]="game.status === 'InProgress' && game.currentPlayer === player.symbol"
+              [thinking]="player.kind === 'Ai' && store.aiThinking()"
+            />
+          }
+        </div>
+      } @else {
+        <p class="empty">Players appear once a game starts.</p>
+      }
+    </section>
+
+    <section class="panel">
+      <h2>Status</h2>
+      <app-game-status />
+    </section>
+
+    <section class="panel">
+      <h2>Controls</h2>
+      <app-game-controls />
+    </section>
+  </aside>
+</main>

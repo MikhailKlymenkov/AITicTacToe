@@ -1,0 +1,22 @@
+@AITicTacToe.Api_HostAddress = http://localhost:5231
+
+# @name createGame
+POST {{AITicTacToe.Api_HostAddress}}/api/games
+Content-Type: application/json
+
+{ "firstPlayer": "Ai" }
+
+###
+
+@gameId = {{createGame.response.body.$.id}}
+
+GET {{AITicTacToe.Api_HostAddress}}/api/games/{{gameId}}
+Accept: application/json
+
+###
+
+# Applies the human move only; the AI answer is pushed over the SignalR hub at /hubs/game.
+POST {{AITicTacToe.Api_HostAddress}}/api/games/{{gameId}}/moves
+Content-Type: application/json
+
+{ "row": 4, "column": 4 }

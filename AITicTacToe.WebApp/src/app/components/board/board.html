@@ -1,0 +1,18 @@
+<div class="board" role="group" aria-label="Game board" [class.inactive]="inactive()" [style.--size]="cells().length">
+  @for (line of cells(); track $index; let row = $index) {
+    @for (cell of line; track $index; let column = $index) {
+      <button
+        type="button"
+        class="cell"
+        [class.filled]="cell"
+        [disabled]="disabled() || cell !== null"
+        [attr.aria-label]="label(row, column, cell)"
+        (click)="cellSelected.emit({ row, column })"
+      >
+        @if (cell) {
+          <app-symbol-icon [symbol]="cell" />
+        }
+      </button>
+    }
+  }
+</div>
