@@ -6,4 +6,7 @@ namespace AITicTacToe.Api.Hubs;
 public interface IGameClient
 {
     Task GameUpdated(GameDto game);
+
+    /// <summary>The game was removed after a long time without a move; it can no longer be played.</summary>
+    Task GameExpired(Guid gameId);
 }

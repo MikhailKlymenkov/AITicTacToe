@@ -14,6 +14,7 @@ export class GameStatus {
   protected readonly headline = computed(() => {
     const game = this.store.game();
     if (!game) return 'No game in progress';
+    if (this.store.expired()) return 'This game has expired';
     switch (game.status) {
       case 'XWon': return 'X wins!';
       case 'OWon': return 'O wins!';
@@ -26,7 +27,9 @@ export class GameStatus {
     }
   });
 
-  protected readonly aiFailureDetail = computed(() => {
+  /** Explains why the game cannot go on; shown with a button to start a new one. */
+  protected readonly gameOverDetail = computed(() => {
+    if (this.store.expired()) return 'The server removes games after a long time without a move.';
     switch (this.store.game()?.aiFailure) {
       case 'NoMove': return 'The AI engine returned no move.';
       case 'InvalidMove': return 'The AI engine chose an invalid cell.';

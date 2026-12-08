@@ -78,6 +78,60 @@ describe('GameStore', () => {
     expect(store.aiThinking()).toBe(false);
   });
 
+  it('marks the game expired when the server says so, keeping its last state', () => {
+    hub.expire('game-1');
+
+    expect(store.expired()).toBe(true);
+    expect(store.gameInProgress()).toBe(false);
+    expect(store.canPlay()).toBe(false);
+    expect(store.game()?.id).toBe('game-1');
+  });
+
+  it('ignores the expiry of another game', () => {
+    hub.expire('game-0');
+
+    expect(store.expired()).toBe(false);
+  });
+
+  it('ignores states of an expired game that arrive late', () => {
+    hub.expire('game-1');
+    hub.push(makeGame({ version: 1, moveCount: 1 }));
+
+    expect(store.game()?.version).toBe(0);
+  });
+
+  it('marks the game expired when a move finds it gone', async () => {
+    const move = store.play(0, 0);
+    http
+      .expectOne('/api/games/game-1/moves')
+      .flush({ title: 'Not Found' }, { status: 404, statusText: 'Not Found' });
+    await move;
+
+    expect(store.expired()).toBe(true);
+    expect(store.error()).toBeNull();
+  });
+
+  it('marks the game expired when it is gone on resubscribing', async () => {
+    hub.snapshot = null;
+
+    const started = store.newGame();
+    http.expectOne('/api/games').flush(makeGame({ id: 'game-2' }));
+    await started;
+
+    expect(store.expired()).toBe(true);
+  });
+
+  it('starts fresh after an expired game', async () => {
+    hub.expire('game-1');
+
+    const started = store.newGame();
+    http.expectOne('/api/games').flush(makeGame({ id: 'game-2' }));
+    await started;
+
+    expect(store.expired()).toBe(false);
+    expect(store.canPlay()).toBe(true);
+  });
+
   it('ends the game when the AI fails', () => {
     expect(store.gameInProgress()).toBe(true);
 

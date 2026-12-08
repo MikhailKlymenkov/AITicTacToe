@@ -15,7 +15,8 @@ public sealed class GameHub(IGameService games) : Hub<IGameClient>
     public static string GroupName(Guid gameId) => $"game-{gameId}";
 
     /// <summary>
-    /// Subscribes the caller to a game and returns its current state, or <c>null</c> if the game does not exist.
+    /// Subscribes the caller to a game and returns its current state, or <c>null</c> if the game does not exist
+    /// (never created, expired, or lost in a server restart).
     /// The snapshot is taken after subscribing, so no update made in between is missed.
     /// </summary>
     public async Task<GameDto?> JoinGame(Guid gameId)
@@ -24,7 +25,8 @@ public sealed class GameHub(IGameService games) : Hub<IGameClient>
             return null;
 
         await Groups.AddToGroupAsync(Context.ConnectionId, GroupName(gameId));
-        return GameDto.From(games.GetGame(gameId)!);
+        // Read again: the game may have expired in the meantime.
+        return games.GetGame(gameId) is { } game ? GameDto.From(game) : null;
     }
 
     public Task LeaveGame(Guid gameId) => Groups.RemoveFromGroupAsync(Context.ConnectionId, GroupName(gameId));

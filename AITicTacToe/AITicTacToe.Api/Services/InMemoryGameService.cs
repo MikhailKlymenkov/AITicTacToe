@@ -5,19 +5,20 @@ using AITicTacToe.Api.Domain;
 namespace AITicTacToe.Api.Services;
 
 /// <summary>
-/// Placeholder game service. Games live in memory only (no persistence in phase 1).
+/// Placeholder game service. Games live in memory only (no persistence in phase 1) until they expire.
 /// <see cref="Game"/> guards its own state, so this class needs no locking.
 /// </summary>
 public sealed class InMemoryGameService(
     IAiEngine aiEngine,
     IAiTurnScheduler aiTurns,
+    TimeProvider clock,
     ILogger<InMemoryGameService> logger) : IGameService
 {
     private readonly ConcurrentDictionary<Guid, Game> _games = new();
 
     public GameSnapshot CreateGame(PlayerKind firstPlayer)
     {
-        var game = new Game(firstPlayer);
+        var game = new Game(firstPlayer, clock);
         _games[game.Id] = game;
 
         var state = game.Snapshot();
@@ -77,6 +78,18 @@ public sealed class InMemoryGameService(
                 // The game moved on (or ended) while the engine was thinking; clients already have that state.
                 return null;
         }
+    }
+
+    public IReadOnlyList<Guid> RemoveIdleGames(DateTimeOffset idleSince)
+    {
+        var removed = new List<Guid>();
+        foreach (var (id, game) in _games)
+        {
+            if (game.TryExpire(idleSince) && _games.TryRemove(id, out _))
+                removed.Add(id);
+        }
+
+        return removed;
     }
 
     private static bool IsAiTurn(GameSnapshot state) => state.Status == GameStatus.InProgress && !state.IsHumanTurn;

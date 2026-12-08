@@ -20,12 +20,17 @@ export class GameHub {
     this.connection.on('GameUpdated', handler);
   }
 
+  /** The Backend removed a game after a long time without a move. */
+  onGameExpired(handler: (gameId: string) => void): void {
+    this.connection.on('GameExpired', handler);
+  }
+
   /** Called after an automatic reconnect. Subscriptions are lost on reconnect and must be renewed. */
   onReconnected(handler: () => void): void {
     this.connection.onreconnected(() => handler());
   }
 
-  /** Subscribes to a game's updates and returns its current state (`null` if the game does not exist). */
+  /** Subscribes to a game's updates and returns its current state (`null` if the game no longer exists). */
   async join(gameId: string): Promise<Game | null> {
     await this.ensureConnected();
     return this.connection.invoke<Game | null>('JoinGame', gameId);

@@ -25,4 +25,10 @@ public interface IGameService
     /// Returns <c>null</c> when there is nothing to report (not the AI's turn, or the game changed in the meantime).
     /// </summary>
     Task<GameSnapshot?> PlayAiTurnAsync(Guid id, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Removes the games that have not changed since <paramref name="idleSince"/>. Afterwards they are not found,
+    /// like games that never existed. Returns the ids of the removed games.
+    /// </summary>
+    IReadOnlyList<Guid> RemoveIdleGames(DateTimeOffset idleSince);
 }

@@ -9,4 +9,7 @@ public sealed class SignalRGameNotifier(IHubContext<GameHub, IGameClient> hub) :
 {
     public Task GameUpdatedAsync(GameSnapshot game, CancellationToken cancellationToken) =>
         hub.Clients.Group(GameHub.GroupName(game.Id)).GameUpdated(GameDto.From(game));
+
+    public Task GameExpiredAsync(Guid gameId, CancellationToken cancellationToken) =>
+        hub.Clients.Group(GameHub.GroupName(gameId)).GameExpired(gameId);
 }

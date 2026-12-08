@@ -18,6 +18,7 @@ export class GameStore {
 
   constructor() {
     this.hub.onGameUpdated((game) => this.apply(game));
+    this.hub.onGameExpired((gameId) => this.expiredGameId.set(gameId));
     this.hub.onReconnected(() => {
       const game = this.game();
       if (game) void this.subscribe(game.id).catch((error) => this.fail(error));
@@ -44,24 +45,27 @@ export class GameStore {
     return game?.players.find((p) => p.symbol === game.currentPlayer);
   });
 
+  /** The id of a game the Backend no longer has (expired for inactivity, or lost in a server restart). */
+  private readonly expiredGameId = signal<string | null>(null);
+
+  /** Whether the shown game no longer exists on the Backend. Its last state stays visible, but it cannot be played. */
+  readonly expired = computed(() => {
+    const game = this.game();
+    return !!game && game.id === this.expiredGameId();
+  });
+
+  /** Whether the game can still be played, so starting a new one would throw it away. */
+  readonly gameInProgress = computed(() => this.game()?.status === 'InProgress' && !this.expired());
+
   /** Whether the board accepts the human's move. */
   readonly canPlay = computed(
-    () =>
-      this.game()?.status === 'InProgress' &&
-      this.currentPlayer()?.kind === 'Human' &&
-      this.connection() === 'online',
+    () => this.gameInProgress() && this.currentPlayer()?.kind === 'Human' && this.connection() === 'online',
   );
 
   /** Whether the AI is working on its move. A failed AI turn aborts the game, which ends this. */
   readonly aiThinking = computed(
-    () =>
-      this.game()?.status === 'InProgress' &&
-      this.currentPlayer()?.kind === 'Ai' &&
-      this.connection() === 'online',
+    () => this.gameInProgress() && this.currentPlayer()?.kind === 'Ai' && this.connection() === 'online',
   );
-
-  /** Whether starting a new game would throw away a game that could still be played. */
-  readonly gameInProgress = computed(() => this.game()?.status === 'InProgress');
 
   async init(): Promise<void> {
     this.connection.set('connecting');
@@ -83,23 +87,33 @@ export class GameStore {
     if (!game || !this.canPlay()) return;
 
     await this.run(async () => {
-      this.apply(await firstValueFrom(this.api.makeMove(game.id, { row, column })));
+      try {
+        this.apply(await firstValueFrom(this.api.makeMove(game.id, { row, column })));
+      } catch (error) {
+        if (!(error instanceof HttpErrorResponse && error.status === 404)) throw error;
+        this.expiredGameId.set(game.id);
+      }
     });
   }
 
-  /** Subscribes to pushes for the game and catches up with anything that happened before (e.g. the AI's first move). */
+  /**
+   * Subscribes to pushes for the game and catches up with anything that happened before (e.g. the AI's first move).
+   * Finds out here if the game expired while this client was offline.
+   */
   private async subscribe(gameId: string): Promise<void> {
     const snapshot = await this.hub.join(gameId);
     if (snapshot) this.apply(snapshot);
+    else this.expiredGameId.set(gameId);
   }
 
   /**
    * Shows a state of the current game unless it is older than the one shown: an HTTP response
-   * and a push can arrive in either order. States of other games (e.g. a previous one) are ignored.
+   * and a push can arrive in either order. States of other games (e.g. a previous one) are ignored,
+   * and so are late states of an expired game.
    */
   private apply(game: Game): void {
     const current = this.game();
-    if (!current || current.id !== game.id || game.version < current.version) return;
+    if (!current || current.id !== game.id || game.version < current.version || this.expired()) return;
     this.game.set(game);
   }
 

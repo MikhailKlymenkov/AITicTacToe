@@ -1,7 +1,7 @@
 <p class="headline" aria-live="polite">{{ headline() }}</p>
 
-@if (aiFailureDetail(); as detail) {
-  <div class="ai-failure" role="alert">
+@if (gameOverDetail(); as detail) {
+  <div class="game-over" role="alert">
     <p>{{ detail }}</p>
     <button type="button" (click)="store.newGame()">New game</button>
   </div>

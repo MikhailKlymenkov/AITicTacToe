@@ -7,7 +7,7 @@
     <app-board
       [cells]="store.cells()"
       [disabled]="!store.canPlay()"
-      [inactive]="store.connection() !== 'online' || store.game()?.status !== 'InProgress'"
+      [inactive]="store.connection() !== 'online' || !store.gameInProgress()"
       (cellSelected)="onCellSelected($event)"
     />
   </section>
@@ -20,7 +20,7 @@
           @for (player of game.players; track player.symbol) {
             <app-player-card
               [player]="player"
-              [active]="game.status === 'InProgress' && game.currentPlayer === player.symbol"
+              [active]="store.gameInProgress() && game.currentPlayer === player.symbol"
               [thinking]="player.kind === 'Ai' && store.aiThinking()"
             />
           }

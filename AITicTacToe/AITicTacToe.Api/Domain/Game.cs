@@ -9,15 +9,20 @@ namespace AITicTacToe.Api.Domain;
 public sealed class Game
 {
     private readonly Lock _sync = new();
+    private readonly TimeProvider _clock;
     private readonly PlayerSymbol?[,] _cells = new PlayerSymbol?[GameRules.BoardSize, GameRules.BoardSize];
     private long _version;
+    private DateTimeOffset _lastChangedAt;
+    private bool _expired;
     private PlayerSymbol _currentPlayer = PlayerSymbol.X;
     private GameStatus _status = GameStatus.InProgress;
     private int _moveCount;
     private AiMoveFailureReason? _aiFailure;
 
-    public Game(PlayerKind firstPlayer)
+    public Game(PlayerKind firstPlayer, TimeProvider clock)
     {
+        _clock = clock;
+        _lastChangedAt = clock.GetUtcNow();
         Id = Guid.NewGuid();
         HumanSymbol = firstPlayer == PlayerKind.Human ? PlayerSymbol.X : PlayerSymbol.O;
     }
@@ -53,7 +58,7 @@ public sealed class Game
                 _cells[row, column] = player;
                 _moveCount++;
                 _currentPlayer = GameRules.Opponent(player);
-                _version++;
+                Changed();
             }
 
             return (error, CreateSnapshot());
@@ -68,18 +73,36 @@ public sealed class Game
     {
         lock (_sync)
         {
-            if (_version != expectedVersion || _status != GameStatus.InProgress || _currentPlayer != AiSymbol)
+            if (_expired || _version != expectedVersion || _status != GameStatus.InProgress || _currentPlayer != AiSymbol)
                 return null;
 
             _status = GameStatus.Aborted;
             _aiFailure = reason;
-            _version++;
+            Changed();
             return CreateSnapshot();
+        }
+    }
+
+    /// <summary>
+    /// Marks the game expired if it has not changed since <paramref name="idleSince"/>. From then on it rejects every
+    /// change as <see cref="MoveError.GameNotFound"/>, so a move racing with the expiry either lands first (and keeps
+    /// the game alive) or fails; it never lands in a game that is being removed.
+    /// </summary>
+    /// <returns>Whether the game is expired.</returns>
+    public bool TryExpire(DateTimeOffset idleSince)
+    {
+        lock (_sync)
+        {
+            if (_lastChangedAt <= idleSince)
+                _expired = true;
+            return _expired;
         }
     }
 
     private MoveError Validate(PlayerSymbol player, int row, int column, long? expectedVersion)
     {
+        if (_expired)
+            return MoveError.GameNotFound;
         if (_status != GameStatus.InProgress)
             return MoveError.GameFinished;
         if (expectedVersion is { } expected && expected != _version)
@@ -91,6 +114,13 @@ public sealed class Game
         if (_cells[row, column] is not null)
             return MoveError.CellOccupied;
         return MoveError.None;
+    }
+
+    // Callers hold _sync.
+    private void Changed()
+    {
+        _version++;
+        _lastChangedAt = _clock.GetUtcNow();
     }
 
     // Callers hold _sync.

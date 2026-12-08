@@ -6,4 +6,7 @@ namespace AITicTacToe.Api.Services;
 public interface IGameNotifier
 {
     Task GameUpdatedAsync(GameSnapshot game, CancellationToken cancellationToken);
+
+    /// <summary>Tells the game's clients it was removed for inactivity (see <see cref="GameOptions.IdleTimeout"/>).</summary>
+    Task GameExpiredAsync(Guid gameId, CancellationToken cancellationToken);
 }

@@ -12,10 +12,18 @@ builder.Services
     .AddSignalR()
     .AddJsonProtocol(options => options.PayloadSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 builder.Services.AddOpenApi();
+builder.Services.AddSingleton(TimeProvider.System);
+
+builder.Services.AddOptions<GameOptions>()
+    .BindConfiguration(GameOptions.Section)
+    .Validate(o => o.IdleTimeout > TimeSpan.Zero && o.CleanupInterval > TimeSpan.Zero,
+        $"{GameOptions.Section}:IdleTimeout and {GameOptions.Section}:CleanupInterval must be positive.")
+    .ValidateOnStart();
 
 // Phase 1 placeholders. Swap these registrations when the real game logic / AI Engine arrive.
 builder.Services.AddSingleton<IAiEngine, PlaceholderAiEngine>();
 builder.Services.AddSingleton<IGameService, InMemoryGameService>();
+builder.Services.AddHostedService<GameCleanupWorker>();
 
 // AI turns run in the background and reach clients through the SignalR hub.
 builder.Services.AddSingleton<AiTurnQueue>();
