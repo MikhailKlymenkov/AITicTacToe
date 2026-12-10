@@ -1,11 +1,20 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Injectable, computed, inject, signal } from '@angular/core';
+import { Injectable, InjectionToken, computed, inject, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
-import { BOARD_SIZE, Cell, Game, Player, PlayerKind } from '../models/game.models';
+import { Game, Player, PlayerKind } from '../models/game.models';
 import { GameApi } from './game-api';
 import { GameHub } from './game-hub';
 
 export type ConnectionState = 'connecting' | 'online' | 'offline';
+
+/**
+ * The shortest time, in milliseconds, the AI is shown thinking before its move, counted from the human's action.
+ * Purely for the feel of the game; an AI that takes longer is not slowed down further.
+ */
+export const AI_MIN_THINKING_TIME = new InjectionToken<number>('AI_MIN_THINKING_TIME', {
+  providedIn: 'root',
+  factory: () => 600,
+});
 
 /**
  * Application state for the game screen. Components read signals; user actions go through methods.
@@ -15,6 +24,10 @@ export type ConnectionState = 'connecting' | 'online' | 'offline';
 export class GameStore {
   private readonly api = inject(GameApi);
   private readonly hub = inject(GameHub);
+  private readonly minThinkingTime = inject(AI_MIN_THINKING_TIME);
+
+  /** When the human last did something the AI answers (started a game or made a move); see {@link apply}. */
+  private aiTurnRequestedAt = 0;
 
   constructor() {
     this.hub.onGameUpdated((game) => this.apply(game));
@@ -29,16 +42,15 @@ export class GameStore {
   readonly connection = signal<ConnectionState>('connecting');
   readonly error = signal<string | null>(null);
 
-  /** True while a request is in flight. Blocks input but is deliberately not shown, to avoid flicker. */
-  private busy = false;
+  /**
+   * True while a request is in flight; blocks further actions. The board deliberately does not show it, to avoid
+   * flicker; the start screen does, as nothing else happens there meanwhile.
+   */
+  private readonly busySignal = signal(false);
+  readonly busy = this.busySignal.asReadonly();
 
   /** Who moves first in the next game; that player plays X. */
   readonly firstPlayer = signal<PlayerKind>('Ai');
-
-  /** The board to render; an empty one while there is no game (e.g. Backend unreachable). */
-  readonly cells = computed<Cell[][]>(
-    () => this.game()?.cells ?? Array.from({ length: BOARD_SIZE }, () => Array<Cell>(BOARD_SIZE).fill(null)),
-  );
 
   readonly currentPlayer = computed<Player | undefined>(() => {
     const game = this.game();
@@ -67,19 +79,33 @@ export class GameStore {
     () => this.gameInProgress() && this.currentPlayer()?.kind === 'Ai' && this.connection() === 'online',
   );
 
-  async init(): Promise<void> {
-    this.connection.set('connecting');
-    await this.newGame();
-  }
-
+  /**
+   * Starts a game with the selected first player; nothing is created before the human asks for it.
+   * A later round restarts the current game when the Backend still has it (same id, so the subscription stays
+   * and no abandoned game is left behind); otherwise a new game is created.
+   */
   async newGame(): Promise<void> {
     await this.run(async () => {
-      const previous = this.game();
+      this.aiTurnRequestedAt = Date.now();
+      const current = this.game();
+      if (current && !this.expired() && (await this.restart(current.id))) return;
+
       const game = await firstValueFrom(this.api.createGame({ firstPlayer: this.firstPlayer() }));
       this.game.set(game);
-      if (previous) void this.hub.leave(previous.id).catch(() => {});
+      if (current) void this.hub.leave(current.id).catch(() => {});
       await this.subscribe(game.id);
     });
+  }
+
+  /** Returns false if the Backend no longer has the game. */
+  private async restart(gameId: string): Promise<boolean> {
+    try {
+      this.apply(await firstValueFrom(this.api.restartGame(gameId, { firstPlayer: this.firstPlayer() })));
+      return true;
+    } catch (error) {
+      if (error instanceof HttpErrorResponse && error.status === 404) return false;
+      throw error;
+    }
   }
 
   async play(row: number, column: number): Promise<void> {
@@ -87,6 +113,7 @@ export class GameStore {
     if (!game || !this.canPlay()) return;
 
     await this.run(async () => {
+      this.aiTurnRequestedAt = Date.now();
       try {
         this.apply(await firstValueFrom(this.api.makeMove(game.id, { row, column })));
       } catch (error) {
@@ -107,19 +134,38 @@ export class GameStore {
   }
 
   /**
+   * Shows a state of the current game. A state the AI produced (its move, or its failure) is held back until
+   * the AI has been shown thinking for at least {@link AI_MIN_THINKING_TIME}, counted from the human's action.
+   */
+  private apply(game: Game): void {
+    const wait = this.aiProduced(game) ? this.aiTurnRequestedAt + this.minThinkingTime - Date.now() : 0;
+    if (wait > 0) setTimeout(() => this.show(game), wait);
+    else this.show(game);
+  }
+
+  /** Whether the last thing that happened in the game was the AI moving or failing to. */
+  private aiProduced(game: Game): boolean {
+    if (game.status === 'Aborted') return true;
+    // The turn passes on after every move (even a game-ending one), so the last mover is whoever is not current.
+    const ai = game.players.find((p) => p.kind === 'Ai');
+    const anyMove = game.cells.some((row) => row.some((cell) => cell !== null));
+    return anyMove && game.currentPlayer !== ai?.symbol;
+  }
+
+  /**
    * Shows a state of the current game unless it is older than the one shown: an HTTP response
    * and a push can arrive in either order. States of other games (e.g. a previous one) are ignored,
    * and so are late states of an expired game.
    */
-  private apply(game: Game): void {
+  private show(game: Game): void {
     const current = this.game();
     if (!current || current.id !== game.id || game.version < current.version || this.expired()) return;
     this.game.set(game);
   }
 
   private async run(action: () => Promise<void>): Promise<void> {
-    if (this.busy) return;
-    this.busy = true;
+    if (this.busySignal()) return;
+    this.busySignal.set(true);
     try {
       await action();
       this.error.set(null);
@@ -127,7 +173,7 @@ export class GameStore {
     } catch (error) {
       this.fail(error);
     } finally {
-      this.busy = false;
+      this.busySignal.set(false);
     }
   }
 

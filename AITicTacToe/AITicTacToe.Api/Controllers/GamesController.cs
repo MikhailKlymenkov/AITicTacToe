@@ -24,6 +24,15 @@ public class GamesController(IGameService games) : ControllerBase
         return game is null ? NotFound() : GameDto.From(game);
     }
 
+    /// <summary>Starts the game over, keeping its id. If the AI moves first, its move is pushed over the hub.</summary>
+    [HttpPost("{id:guid}/restart")]
+    public ActionResult<GameDto> Restart(Guid id, RestartGameRequest? request)
+    {
+        var game = games.RestartGame(id, (request ?? new RestartGameRequest()).FirstPlayer);
+        return game is null ? NotFound() : GameDto.From(game);
+    }
+
+    /// <summary>Applies the human's move. The AI's answer is pushed over the hub.</summary>
     [HttpPost("{id:guid}/moves")]
     public ActionResult<GameDto> MakeMove(Guid id, MakeMoveRequest request)
     {

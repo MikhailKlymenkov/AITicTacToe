@@ -9,15 +9,18 @@ import { GameStore } from '../../services/game-store';
 })
 export class GameStatus {
   protected readonly store = inject(GameStore);
-  protected readonly winLength = WIN_LENGTH;
 
   protected readonly headline = computed(() => {
     const game = this.store.game();
     if (!game) return 'No game in progress';
     if (this.store.expired()) return 'This game has expired';
     switch (game.status) {
-      case 'XWon': return 'X wins!';
-      case 'OWon': return 'O wins!';
+      case 'XWon':
+      case 'OWon': {
+        const symbol = game.status === 'XWon' ? 'X' : 'O';
+        const winner = game.players.find((p) => p.symbol === symbol);
+        return winner?.kind === 'Human' ? `You win! (${symbol})` : `The AI wins (${symbol})`;
+      }
       case 'Draw': return "It's a draw";
       case 'Aborted': return 'Game over: the AI could not make a move';
       default:
@@ -26,6 +29,13 @@ export class GameStatus {
           : `AI's turn (${game.currentPlayer})`;
     }
   });
+
+  /** Explains a draw, which can come before the board is full. */
+  protected readonly drawDetail = computed(() =>
+    this.store.game()?.status === 'Draw' && !this.store.expired()
+      ? `Neither player can get ${WIN_LENGTH} in a row any more.`
+      : null,
+  );
 
   /** Explains why the game cannot go on; shown with a button to start a new one. */
   protected readonly gameOverDetail = computed(() => {

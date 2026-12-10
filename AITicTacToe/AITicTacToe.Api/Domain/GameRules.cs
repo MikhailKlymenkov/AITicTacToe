@@ -5,7 +5,7 @@ public static class GameRules
 {
     public const int BoardSize = 8;
 
-    /// <summary>Symbols in a row needed to win; for the win detection of a later phase.</summary>
+    /// <summary>Symbols in a row (horizontally, vertically or diagonally) needed to win; more also win.</summary>
     public const int WinLength = 5;
 
     public static bool IsInBounds(int row, int column) =>

@@ -5,6 +5,7 @@
         type="button"
         class="cell"
         [class.filled]="cell"
+        [class.win]="isWinning(row, column)"
         [disabled]="disabled() || cell !== null"
         [attr.aria-label]="label(row, column, cell)"
         (click)="cellSelected.emit({ row, column })"

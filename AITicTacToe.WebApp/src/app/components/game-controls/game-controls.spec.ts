@@ -8,6 +8,9 @@ import { GameStore } from '../../services/game-store';
 import { GameControls } from './game-controls';
 
 describe('GameControls', () => {
+  /** A new round restarts the current game (`game-1` from `makeGame`). */
+  const restartUrl = '/api/games/game-1/restart';
+
   // jsdom does not implement the modal methods of <dialog>; emulate their effect on `open`.
   beforeAll(() => {
     HTMLDialogElement.prototype.showModal ??= function (this: HTMLDialogElement) {
@@ -39,12 +42,12 @@ describe('GameControls', () => {
     button('New game').click();
 
     expect(dialog.open).toBe(true);
-    http.expectNone('/api/games');
+    http.expectNone(restartUrl);
 
     button('Start new game').click();
 
     expect(dialog.open).toBe(false);
-    expect(http.expectOne('/api/games').request.body).toEqual({ firstPlayer: 'Ai' });
+    expect(http.expectOne(restartUrl).request.body).toEqual({ firstPlayer: 'Ai' });
   });
 
   it('does nothing when the confirmation is cancelled', () => {
@@ -54,15 +57,19 @@ describe('GameControls', () => {
     button('Cancel').click();
 
     expect(dialog.open).toBe(false);
-    http.expectNone('/api/games');
+    http.expectNone(restartUrl);
   });
 
-  it('starts a new game without asking once the game is over', () => {
-    const { http, dialog, button } = setup(makeGame({ status: 'Aborted', aiFailure: 'Error' }));
+  it.each([
+    ['won', makeGame({ status: 'XWon', winningLine: [{ row: 0, column: 0 }] })],
+    ['drawn', makeGame({ status: 'Draw' })],
+    ['aborted', makeGame({ status: 'Aborted', aiFailure: 'Error' })],
+  ])('starts a new game without asking once the game is %s', (_, game) => {
+    const { http, dialog, button } = setup(game);
 
     button('New game').click();
 
     expect(dialog.open).toBe(false);
-    http.expectOne('/api/games');
+    http.expectOne(restartUrl);
   });
 });

@@ -54,6 +54,20 @@
   }
 }
 
+.cell.win {
+  background: #fef3c7;
+  box-shadow: 0 0 0 3px var(--accent), 0 4px 14px rgb(255 214 10 / 0.55);
+  animation: win-pop 0.4s ease-out;
+}
+
+@keyframes win-pop {
+  50% { transform: scale(1.08); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cell.win { animation: none; }
+}
+
 // Only a board that cannot be played at all (offline / finished) looks dimmed.
 .board.inactive .cell:not(.filled) {
   opacity: 0.7;

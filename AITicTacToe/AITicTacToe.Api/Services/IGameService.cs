@@ -20,6 +20,12 @@ public interface IGameService
     MoveResult MakeMove(Guid id, int row, int column);
 
     /// <summary>
+    /// Starts the game over with <paramref name="firstPlayer"/> playing X, keeping its id (and its subscribers).
+    /// If the AI moves first, its turn is scheduled in the background. Returns <c>null</c> if the game does not exist.
+    /// </summary>
+    GameSnapshot? RestartGame(Guid id, PlayerKind firstPlayer);
+
+    /// <summary>
     /// Lets the AI take its turn. Returns the state to tell clients about: after the AI's move, or
     /// <see cref="GameStatus.Aborted"/> with <see cref="GameSnapshot.AiFailure"/> set when it could not move.
     /// Returns <c>null</c> when there is nothing to report (not the AI's turn, or the game changed in the meantime).

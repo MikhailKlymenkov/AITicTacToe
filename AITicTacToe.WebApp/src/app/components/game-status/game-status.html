@@ -1,16 +1,15 @@
 <p class="headline" aria-live="polite">{{ headline() }}</p>
 
+@if (drawDetail(); as detail) {
+  <p class="detail">{{ detail }}</p>
+}
+
 @if (gameOverDetail(); as detail) {
   <div class="game-over" role="alert">
     <p>{{ detail }}</p>
     <button type="button" (click)="store.newGame()">New game</button>
   </div>
 }
-
-<dl class="facts">
-  <div><dt>To win</dt><dd>{{ winLength }} in a row</dd></div>
-  <div><dt>Moves</dt><dd>{{ store.game()?.moveCount ?? 0 }}</dd></div>
-</dl>
 
 @if (store.error(); as message) {
   <p class="error" role="alert">{{ message }}</p>

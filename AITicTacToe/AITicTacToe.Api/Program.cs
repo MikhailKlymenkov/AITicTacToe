@@ -17,11 +17,11 @@ builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddOptions<GameOptions>()
     .BindConfiguration(GameOptions.Section)
     .Validate(o => o.IdleTimeout > TimeSpan.Zero && o.CleanupInterval > TimeSpan.Zero,
-        $"{GameOptions.Section}:IdleTimeout and {GameOptions.Section}:CleanupInterval must be positive.")
-    .ValidateOnStart();
+        $"{GameOptions.Section}:IdleTimeout and {GameOptions.Section}:CleanupInterval must be positive.")    .ValidateOnStart();
 
-// Phase 1 placeholders. Swap these registrations when the real game logic / AI Engine arrive.
-builder.Services.AddSingleton<IAiEngine, PlaceholderAiEngine>();
+// TEMPORARY: the center-seeking stub stands in for the AI Engine; replacing this line is all it takes to swap it.
+builder.Services.AddSingleton<IAiEngine, CenterSeekingAiEngine>();
+
 builder.Services.AddSingleton<IGameService, InMemoryGameService>();
 builder.Services.AddHostedService<GameCleanupWorker>();
 

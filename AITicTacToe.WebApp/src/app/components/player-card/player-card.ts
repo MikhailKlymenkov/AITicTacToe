@@ -36,12 +36,10 @@ import { SymbolIcon } from '../symbol-icon/symbol-icon';
     .spinner {
       width: 20px; height: 20px; margin-right: 4px; flex: none; border-radius: 50%;
       border: 3px solid rgb(255 255 255 / 0.25); border-top-color: var(--accent);
-      /* Fades in only after 300 ms, so a quick answer does not make it flash. */
-      opacity: 0;
-      animation: spin 0.8s linear infinite, appear 0.15s ease-out 0.3s forwards;
+      /* Shows at once: the store keeps the AI "thinking" long enough that it never just flashes. */
+      animation: spin 0.8s linear infinite;
     }
     @keyframes spin { to { transform: rotate(360deg); } }
-    @keyframes appear { to { opacity: 1; } }
     @media (prefers-reduced-motion: reduce) { .spinner { animation-duration: 2.4s; } }
   `,
 })

@@ -7,13 +7,28 @@ export function makeGame(overrides: Partial<Game> = {}): Game {
     version: 0,
     status: 'InProgress',
     currentPlayer: 'X',
-    moveCount: 0,
     aiFailure: null,
     players: [
       { symbol: 'X', name: 'You', kind: 'Human' },
       { symbol: 'O', name: 'AI', kind: 'Ai' },
     ],
-    cells: Array.from({ length: BOARD_SIZE }, () => Array<Cell>(BOARD_SIZE).fill(null)),
+    winningLine: [],
+    cells: cellsWithMarks(0),
     ...overrides,
   };
+}
+
+/** A board with `count` marks, X and O in turn, filling the cells in row-major order. */
+export function cellsWithMarks(count: number): Cell[][] {
+  return Array.from({ length: BOARD_SIZE }, (_, row) =>
+    Array.from({ length: BOARD_SIZE }, (_, column): Cell => {
+      const index = row * BOARD_SIZE + column;
+      return index >= count ? null : index % 2 === 0 ? 'X' : 'O';
+    }),
+  );
+}
+
+/** How many marks a game's board holds. */
+export function markCount(game: Game | null | undefined): number {
+  return game?.cells.flat().filter((cell) => cell !== null).length ?? 0;
 }

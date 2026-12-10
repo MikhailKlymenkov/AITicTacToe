@@ -1,11 +1,8 @@
-import { Component, input, output } from '@angular/core';
-import { Cell } from '../../models/game.models';
+import { Component, computed, input, output } from '@angular/core';
+import { BoardPosition, Cell } from '../../models/game.models';
 import { SymbolIcon } from '../symbol-icon/symbol-icon';
 
-export interface CellSelection {
-  row: number;
-  column: number;
-}
+export type CellSelection = BoardPosition;
 
 @Component({
   selector: 'app-board',
@@ -19,9 +16,22 @@ export class Board {
   readonly disabled = input(false);
   /** The board cannot be played at all (offline / game over); empty cells are dimmed. */
   readonly inactive = input(false);
+  /** Cells to highlight as the winning line, as reported by the Backend. */
+  readonly winningLine = input<BoardPosition[]>([]);
   readonly cellSelected = output<CellSelection>();
 
-  protected label(row: number, column: number, cell: Cell): string {
-    return `Row ${row + 1}, column ${column + 1}: ${cell ?? 'empty'}`;
+  private readonly winningCells = computed(() => new Set(this.winningLine().map((p) => key(p.row, p.column))));
+
+  protected isWinning(row: number, column: number): boolean {
+    return this.winningCells().has(key(row, column));
   }
+
+  protected label(row: number, column: number, cell: Cell): string {
+    const label = `Row ${row + 1}, column ${column + 1}: ${cell ?? 'empty'}`;
+    return this.isWinning(row, column) ? `${label}, winning line` : label;
+  }
+}
+
+function key(row: number, column: number): string {
+  return `${row},${column}`;
 }

@@ -1,7 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
-import { CreateGameRequest, Game, MakeMoveRequest } from '../models/game.models';
+import { CreateGameRequest, Game, MakeMoveRequest, RestartGameRequest } from '../models/game.models';
 
 /** Base URL of the Backend API. In development the Angular dev server proxies `/api` (see proxy.conf.json). */
 export const API_BASE_URL = '/api';
@@ -12,6 +12,11 @@ export class GameApi {
 
   createGame(request: CreateGameRequest): Observable<Game> {
     return this.http.post<Game>(`${API_BASE_URL}/games`, request);
+  }
+
+  /** Starts the game over, keeping its id. Fails with 404 if the Backend no longer has the game. */
+  restartGame(gameId: string, request: RestartGameRequest): Observable<Game> {
+    return this.http.post<Game>(`${API_BASE_URL}/games/${gameId}/restart`, request);
   }
 
   makeMove(gameId: string, request: MakeMoveRequest): Observable<Game> {

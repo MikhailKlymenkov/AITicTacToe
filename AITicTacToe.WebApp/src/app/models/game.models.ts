@@ -26,20 +26,29 @@ export interface Game {
   version: number;
   status: GameStatus;
   currentPlayer: PlayerSymbol;
-  moveCount: number;
   /** Why the AI could not take its turn; set only when `status` is `Aborted`. */
   aiFailure: AiMoveFailureReason | null;
   /** Ordered by turn: the X player first. */
   players: Player[];
+  /** The cells of the winning line (five or more) once X or O won; otherwise empty. */
+  winningLine: BoardPosition[];
   /** Row-major BOARD_SIZE × BOARD_SIZE grid. */
   cells: Cell[][];
+}
+
+/** A cell of the board, counted from 0 at the top left. */
+export interface BoardPosition {
+  row: number;
+  column: number;
 }
 
 export interface CreateGameRequest {
   firstPlayer: PlayerKind;
 }
 
-export interface MakeMoveRequest {
-  row: number;
-  column: number;
+/** Starts the game over; `firstPlayer` plays X in the new round. */
+export interface RestartGameRequest {
+  firstPlayer: PlayerKind;
 }
+
+export type MakeMoveRequest = BoardPosition;

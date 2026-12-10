@@ -2,20 +2,22 @@
   <h1>Tic-Tac-Toe</h1>
 </header>
 
-<main class="layout">
-  <section class="board-area" aria-label="Board">
-    <app-board
-      [cells]="store.cells()"
-      [disabled]="!store.canPlay()"
-      [inactive]="store.connection() !== 'online' || !store.gameInProgress()"
-      (cellSelected)="onCellSelected($event)"
-    />
-  </section>
+<!-- No game exists until the human starts one. -->
+@if (store.game(); as game) {
+  <main class="layout">
+    <section class="board-area" aria-label="Board">
+      <app-board
+        [cells]="game.cells"
+        [disabled]="!store.canPlay()"
+        [inactive]="store.connection() !== 'online' || !store.gameInProgress()"
+        [winningLine]="game.winningLine"
+        (cellSelected)="onCellSelected($event)"
+      />
+    </section>
 
-  <aside class="sidebar">
-    <section class="panel">
-      <h2>Players</h2>
-      @if (store.game(); as game) {
+    <aside class="sidebar">
+      <section class="panel">
+        <h2>Players</h2>
         <div class="players">
           @for (player of game.players; track player.symbol) {
             <app-player-card
@@ -25,19 +27,21 @@
             />
           }
         </div>
-      } @else {
-        <p class="empty">Players appear once a game starts.</p>
-      }
-    </section>
+      </section>
 
-    <section class="panel">
-      <h2>Status</h2>
-      <app-game-status />
-    </section>
+      <section class="panel">
+        <h2>Status</h2>
+        <app-game-status />
+      </section>
 
-    <section class="panel">
-      <h2>Controls</h2>
-      <app-game-controls />
-    </section>
-  </aside>
-</main>
+      <section class="panel">
+        <h2>Controls</h2>
+        <app-game-controls />
+      </section>
+    </aside>
+  </main>
+} @else {
+  <main class="start">
+    <app-start-screen />
+  </main>
+}

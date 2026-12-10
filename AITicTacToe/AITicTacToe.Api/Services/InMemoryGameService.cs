@@ -33,7 +33,7 @@ public sealed class InMemoryGameService(
         if (!_games.TryGetValue(id, out var game))
             return new(null, MoveError.GameNotFound);
 
-        var (error, state) = game.TryPlace(game.HumanSymbol, row, column);
+        var (error, state) = game.TryPlace(PlayerKind.Human, row, column);
         if (error == MoveError.None)
             ScheduleAiTurnIfDue(state);
         return new(state, error);
@@ -63,7 +63,7 @@ public sealed class InMemoryGameService(
         if (move is not { } position)
             return game.AbortOnAiFailure(AiMoveFailureReason.NoMove, before.Version);
 
-        var (error, after) = game.TryPlace(game.AiSymbol, position.Row, position.Column, expectedVersion: before.Version);
+        var (error, after) = game.TryPlace(PlayerKind.Ai, position.Row, position.Column, expectedVersion: before.Version);
         switch (error)
         {
             case MoveError.None:
@@ -78,6 +78,15 @@ public sealed class InMemoryGameService(
                 // The game moved on (or ended) while the engine was thinking; clients already have that state.
                 return null;
         }
+    }
+
+    public GameSnapshot? RestartGame(Guid id, PlayerKind firstPlayer)
+    {
+        if (!_games.TryGetValue(id, out var game) || game.Restart(firstPlayer) is not { } state)
+            return null;
+
+        ScheduleAiTurnIfDue(state);
+        return state;
     }
 
     public IReadOnlyList<Guid> RemoveIdleGames(DateTimeOffset idleSince)

@@ -9,6 +9,7 @@ export class FakeGameHub implements Pick<
 > {
   private gameUpdated?: (game: Game) => void;
   private gameExpired?: (gameId: string) => void;
+  private reconnected?: () => void;
 
   /**
    * What `join` resolves to; `null` means the game no longer exists. By default the game exists and nothing
@@ -24,7 +25,9 @@ export class FakeGameHub implements Pick<
     this.gameExpired = handler;
   }
 
-  onReconnected(): void {}
+  onReconnected(handler: () => void): void {
+    this.reconnected = handler;
+  }
 
   async join(gameId: string): Promise<Game | null> {
     return this.snapshot === undefined ? makeGame({ id: gameId, version: -1 }) : this.snapshot;
@@ -38,6 +41,11 @@ export class FakeGameHub implements Pick<
 
   expire(gameId: string): void {
     this.gameExpired?.(gameId);
+  }
+
+  /** Simulates an automatic reconnect of the connection. */
+  reconnect(): void {
+    this.reconnected?.();
   }
 }
 

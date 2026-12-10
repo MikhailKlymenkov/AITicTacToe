@@ -12,8 +12,8 @@ public sealed class GameSnapshot
         PlayerSymbol humanSymbol,
         PlayerSymbol currentPlayer,
         GameStatus status,
-        int moveCount,
         AiMoveFailureReason? aiFailure,
+        IReadOnlyList<BoardPosition> winningLine,
         PlayerSymbol?[,] cells)
     {
         Id = id;
@@ -21,8 +21,8 @@ public sealed class GameSnapshot
         HumanSymbol = humanSymbol;
         CurrentPlayer = currentPlayer;
         Status = status;
-        MoveCount = moveCount;
         AiFailure = aiFailure;
+        WinningLine = winningLine;
         _cells = (PlayerSymbol?[,])cells.Clone();
     }
 
@@ -35,10 +35,12 @@ public sealed class GameSnapshot
     public PlayerSymbol AiSymbol => GameRules.Opponent(HumanSymbol);
     public PlayerSymbol CurrentPlayer { get; }
     public GameStatus Status { get; }
-    public int MoveCount { get; }
 
     /// <summary>Why the AI could not take its turn; set only when <see cref="Status"/> is <see cref="GameStatus.Aborted"/>.</summary>
     public AiMoveFailureReason? AiFailure { get; }
+
+    /// <summary>The cells of the line that won the game (five or more); empty unless X or O won.</summary>
+    public IReadOnlyList<BoardPosition> WinningLine { get; }
 
     public bool IsHumanTurn => CurrentPlayer == HumanSymbol;
 

@@ -20,3 +20,11 @@ POST {{AITicTacToe.Api_HostAddress}}/api/games/{{gameId}}/moves
 Content-Type: application/json
 
 { "row": 4, "column": 4 }
+
+###
+
+# Starts the game over (same id). If the AI moves first, its move is pushed over the hub.
+POST {{AITicTacToe.Api_HostAddress}}/api/games/{{gameId}}/restart
+Content-Type: application/json
+
+{ "firstPlayer": "Human" }

@@ -5,15 +5,16 @@ namespace AITicTacToe.Api.Contracts;
 /// <param name="Version">Increases with every change; clients keep the state with the highest version.</param>
 /// <param name="AiFailure">Why the AI could not take its turn; set only when <paramref name="Status"/> is Aborted.</param>
 /// <param name="Players">Ordered by turn: the X player first.</param>
+/// <param name="WinningLine">The cells of the winning line (five or more) once X or O won; otherwise empty.</param>
 /// <param name="Cells">Row-major 8×8 grid; each cell is <c>null</c> (empty), <c>"X"</c> or <c>"O"</c>.</param>
 public sealed record GameDto(
     Guid Id,
     long Version,
     GameStatus Status,
     PlayerSymbol CurrentPlayer,
-    int MoveCount,
     AiMoveFailureReason? AiFailure,
     IReadOnlyList<PlayerDto> Players,
+    IReadOnlyList<BoardPosition> WinningLine,
     PlayerSymbol?[][] Cells)
 {
     public static GameDto From(GameSnapshot game)
@@ -30,7 +31,6 @@ public sealed record GameDto(
                 cells[row][column] = game[row, column];
         }
 
-        return new GameDto(game.Id, game.Version, game.Status, game.CurrentPlayer, game.MoveCount,
-            game.AiFailure, players, cells);
+        return new GameDto(game.Id, game.Version, game.Status, game.CurrentPlayer, game.AiFailure, players, game.WinningLine, cells);
     }
 }
