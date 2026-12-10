@@ -1,6 +1,6 @@
 using System.Collections.Concurrent;
-using AITicTacToe.Api.Ai;
-using AITicTacToe.Api.Domain;
+using AITicTacToe.AiEngine;
+using AITicTacToe.Domain;
 
 namespace AITicTacToe.Api.Services;
 

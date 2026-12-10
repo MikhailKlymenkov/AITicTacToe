@@ -2,8 +2,11 @@
 
 ## Structure
 
-- `AITicTacToe/AITicTacToe.Api` — ASP.NET Core Web API (.NET 10); the authority on game state and rules
-- `AITicTacToe/AITicTacToe.Api.Tests` — unit tests for the game logic (xUnit v3)
+- `AITicTacToe/AITicTacToe.Api` — ASP.NET Core Web API (.NET 10); hosts games and runs AI turns in the background
+- `AITicTacToe/AITicTacToe.Domain` — game state and rules (no dependencies)
+- `AITicTacToe/AITicTacToe.AiEngine` — the AI Engine (`IAiEngine` and its implementation); depends only on the domain
+- `AITicTacToe/AITicTacToe.Domain.Tests` — unit tests for the game rules (xUnit v3)
+- `AITicTacToe/AITicTacToe.Api.Tests` — unit tests for the game service, with scripted AI moves (xUnit v3)
 - `AITicTacToe.WebApp` — Angular frontend (needs Node.js 22.22+, 24.15+ or 26+)
 
 ## Rules
@@ -12,7 +15,7 @@
 diagonally — wins. The game is a draw as soon as neither player can get five in a row any more, which
 includes a full board.
 
-The AI is currently a temporary stub (`Ai/CenterSeekingAiEngine.cs`) that takes the free cell closest to
+The AI is currently a temporary stub (`AITicTacToe.AiEngine/CenterSeekingAiEngine.cs`) that takes the free cell closest to
 the centre; the real AI Engine replaces it through `IAiEngine`.
 
 ## Running (development)
@@ -32,7 +35,7 @@ npm start
 ```bash
 # Backend unit tests
 cd AITicTacToe
-dotnet test --project AITicTacToe.Api.Tests
+dotnet test --solution AITicTacToe.slnx
 
 # Frontend tests
 cd AITicTacToe.WebApp

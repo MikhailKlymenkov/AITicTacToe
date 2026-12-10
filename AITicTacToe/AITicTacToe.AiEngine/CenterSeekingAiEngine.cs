@@ -1,6 +1,6 @@
-using AITicTacToe.Api.Domain;
+using AITicTacToe.Domain;
 
-namespace AITicTacToe.Api.Ai;
+namespace AITicTacToe.AiEngine;
 
 /// <summary>
 /// TEMPORARY stub for testing the gameplay flow until the real AI Engine arrives; delete it together with its

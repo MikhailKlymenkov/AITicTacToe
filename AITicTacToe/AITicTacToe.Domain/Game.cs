@@ -1,4 +1,4 @@
-namespace AITicTacToe.Api.Domain;
+namespace AITicTacToe.Domain;
 
 /// <summary>
 /// A Human vs AI game session and the authority on its rules: X moves first, players alternate, a move must go to an

@@ -1,4 +1,7 @@
 <Solution>
+  <Project Path="AITicTacToe.AiEngine/AITicTacToe.AiEngine.csproj" />
   <Project Path="AITicTacToe.Api.Tests/AITicTacToe.Api.Tests.csproj" />
   <Project Path="AITicTacToe.Api/AITicTacToe.Api.csproj" />
+  <Project Path="AITicTacToe.Domain.Tests/AITicTacToe.Domain.Tests.csproj" />
+  <Project Path="AITicTacToe.Domain/AITicTacToe.Domain.csproj" />
 </Solution>

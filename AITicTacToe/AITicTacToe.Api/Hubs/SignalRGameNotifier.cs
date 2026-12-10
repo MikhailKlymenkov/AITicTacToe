@@ -1,5 +1,5 @@
 using AITicTacToe.Api.Contracts;
-using AITicTacToe.Api.Domain;
+using AITicTacToe.Domain;
 using AITicTacToe.Api.Services;
 using Microsoft.AspNetCore.SignalR;
 

@@ -1,7 +1,7 @@
-using AITicTacToe.Api.Domain;
-using static AITicTacToe.Api.Tests.TestSupport;
+using AITicTacToe.Domain;
+using static AITicTacToe.Domain.Tests.TestSupport;
 
-namespace AITicTacToe.Api.Tests.Domain;
+namespace AITicTacToe.Domain.Tests;
 
 public class BoardJudgeTests
 {

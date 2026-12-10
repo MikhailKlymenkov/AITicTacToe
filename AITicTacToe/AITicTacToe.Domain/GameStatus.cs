@@ -1,4 +1,4 @@
-namespace AITicTacToe.Api.Domain;
+namespace AITicTacToe.Domain;
 
 public enum GameStatus
 {

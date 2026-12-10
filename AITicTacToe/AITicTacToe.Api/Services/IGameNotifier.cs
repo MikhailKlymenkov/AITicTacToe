@@ -1,4 +1,4 @@
-using AITicTacToe.Api.Domain;
+using AITicTacToe.Domain;
 
 namespace AITicTacToe.Api.Services;
 

@@ -1,5 +1,5 @@
 using System.Text.Json.Serialization;
-using AITicTacToe.Api.Ai;
+using AITicTacToe.AiEngine;
 using AITicTacToe.Api.Hubs;
 using AITicTacToe.Api.Services;
 

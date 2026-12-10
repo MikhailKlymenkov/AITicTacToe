@@ -1,4 +1,4 @@
-namespace AITicTacToe.Api.Domain;
+namespace AITicTacToe.Domain;
 
 /// <summary>An immutable copy of a <see cref="Game"/>'s state at one moment; safe to read from any thread.</summary>
 public sealed class GameSnapshot

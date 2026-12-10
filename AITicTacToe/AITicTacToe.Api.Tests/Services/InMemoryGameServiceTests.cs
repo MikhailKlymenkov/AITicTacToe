@@ -1,5 +1,5 @@
-using AITicTacToe.Api.Ai;
-using AITicTacToe.Api.Domain;
+using AITicTacToe.AiEngine;
+using AITicTacToe.Domain;
 using AITicTacToe.Api.Services;
 using Microsoft.Extensions.Logging.Abstractions;
 
@@ -12,12 +12,14 @@ public class InMemoryGameServiceTests
     private readonly ManualClock _clock = new();
 
     private InMemoryGameService CreateService(IAiEngine? engine = null) =>
-        new(engine ?? new CenterSeekingAiEngine(), _scheduler, _clock, NullLogger<InMemoryGameService>.Instance);
+        new(engine ?? new FixedMovesEngine(), _scheduler, _clock, NullLogger<InMemoryGameService>.Instance);
 
     [Fact]
     public async Task When_the_AI_starts_it_opens_the_game_and_then_answers_every_human_move()
     {
-        var service = CreateService();
+        // The human (O) completes row 0 while the AI (X) plays in the middle without a line of five.
+        BoardPosition[] aiMoves = [new(3, 3), new(3, 4), new(4, 3), new(4, 4), new(2, 3)];
+        var service = CreateService(new FixedMovesEngine(aiMoves));
 
         var created = service.CreateGame(PlayerKind.Ai);
         Assert.Equal([created.Id], _scheduler.TakeAll());
@@ -29,15 +31,13 @@ public class InMemoryGameServiceTests
         Assert.Equal(PlayerSymbol.X, opening[3, 3]);
         Assert.True(opening.IsHumanTurn);
 
-        // The human (O) completes row 0 while the stub (X) only fills the centre.
-        BoardPosition[] expectedAiMoves = [new(3, 4), new(4, 3), new(4, 4), new(2, 3)];
         for (var column = 0; column < 4; column++)
         {
             Assert.Equal(MoveError.None, service.MakeMove(created.Id, 0, column).Error);
             Assert.Equal([created.Id], _scheduler.TakeAll());
 
             var answered = await service.PlayAiTurnAsync(created.Id, CancellationToken.None);
-            var expected = expectedAiMoves[column];
+            var expected = aiMoves[column + 1];
             Assert.Equal(PlayerSymbol.X, answered![expected.Row, expected.Column]);
             Assert.True(answered.IsHumanTurn);
         }
@@ -53,7 +53,7 @@ public class InMemoryGameServiceTests
     [Fact]
     public async Task When_the_human_starts_the_AI_waits_for_the_first_move()
     {
-        var service = CreateService();
+        var service = CreateService(new FixedMovesEngine(new BoardPosition(3, 3)));
 
         var created = service.CreateGame(PlayerKind.Human);
         Assert.Empty(_scheduler.TakeAll());
@@ -134,7 +134,7 @@ public class InMemoryGameServiceTests
     [Fact]
     public async Task Restarting_with_the_AI_first_schedules_its_opening_move()
     {
-        var service = CreateService();
+        var service = CreateService(new FixedMovesEngine(new BoardPosition(3, 3)));
         var game = service.CreateGame(PlayerKind.Human);
         service.MakeMove(game.Id, 0, 0);
         _scheduler.TakeAll();

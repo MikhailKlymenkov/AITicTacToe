@@ -1,4 +1,4 @@
-namespace AITicTacToe.Api.Domain;
+namespace AITicTacToe.Domain;
 
 /// <summary>Why the AI could not take its turn. The failure ends the game (<see cref="GameStatus.Aborted"/>).</summary>
 public enum AiMoveFailureReason

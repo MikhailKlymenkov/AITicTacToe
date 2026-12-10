@@ -1,4 +1,4 @@
-namespace AITicTacToe.Api.Domain;
+namespace AITicTacToe.Domain;
 
 /// <summary>Pure functions that judge a board: wins and draws. <see cref="Game"/> applies them after every move.</summary>
 public static class BoardJudge

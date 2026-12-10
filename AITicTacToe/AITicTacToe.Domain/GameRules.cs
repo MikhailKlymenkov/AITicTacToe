@@ -1,4 +1,4 @@
-namespace AITicTacToe.Api.Domain;
+namespace AITicTacToe.Domain;
 
 /// <summary>Fixed rules of this Tic Tac Toe variant. They are not configurable.</summary>
 public static class GameRules
