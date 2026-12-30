@@ -2,9 +2,10 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { CreateGameRequest, Game, MakeMoveRequest, RestartGameRequest } from '../models/game.models';
+import { environment } from '../../environments/environment';
 
-/** Base URL of the Backend API. In development the Angular dev server proxies `/api` (see proxy.conf.json). */
-export const API_BASE_URL = '/api';
+/** Base URL of the Backend API: the Backend's address in production; proxied in development (see proxy.conf.json). */
+export const API_BASE_URL = `${environment.backendUrl}/api`;
 
 @Injectable({ providedIn: 'root' })
 export class GameApi {

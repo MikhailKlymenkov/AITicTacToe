@@ -15,4 +15,20 @@
     <ProjectReference Include="..\AITicTacToe.Domain\AITicTacToe.Domain.csproj" />
   </ItemGroup>
 
+  <!--
+    The trained model is not in git; a published app carries the local one at models/tictactoe-dqn.dat, where
+    appsettings.Production.json points. Development reads it from ../models directly (appsettings.json).
+  -->
+  <PropertyGroup>
+    <TrainedModel>..\models\tictactoe-dqn.dat</TrainedModel>
+  </PropertyGroup>
+
+  <ItemGroup Condition="Exists('$(TrainedModel)')">
+    <None Include="$(TrainedModel)" Link="models\tictactoe-dqn.dat" CopyToOutputDirectory="Never" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <Target Name="WarnAboutMissingModel" BeforeTargets="Publish" Condition="!Exists('$(TrainedModel)')">
+    <Warning Text="No trained model at $(TrainedModel); the published API will play with an untrained network. Train one with AITicTacToe.Training first." />
+  </Target>
+
 </Project>

@@ -36,6 +36,18 @@ builder.Services.AddSingleton<IAiTurnScheduler>(sp => sp.GetRequiredService<AiTu
 builder.Services.AddSingleton<IGameNotifier, SignalRGameNotifier>();
 builder.Services.AddHostedService<AiTurnWorker>();
 
+// Answers once the AI Engine is loaded; the frontend waits for it before offering to start a game.
+builder.Services.AddHealthChecks().AddCheck<AiEngineHealthCheck>("ai-engine");
+
+// A frontend hosted on another origin (in production) must be allowed explicitly. Credentials are needed by the
+// SignalR client, and require naming the exact origins. In development the Angular dev server proxies instead.
+var allowedOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>() ?? [];
+builder.Services.AddCors(options => options.AddDefaultPolicy(policy => policy
+    .WithOrigins(allowedOrigins)
+    .AllowAnyHeader()
+    .AllowAnyMethod()
+    .AllowCredentials()));
+
 var app = builder.Build();
 
 if (app.Environment.IsDevelopment())
@@ -48,8 +60,10 @@ else
     app.UseHttpsRedirection();
 }
 
+app.UseCors();
 app.UseAuthorization();
 app.MapControllers();
 app.MapHub<GameHub>(GameHub.Path);
+app.MapHealthChecks("/api/health");
 
 app.Run();

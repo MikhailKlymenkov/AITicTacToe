@@ -1,5 +1,6 @@
 import { Component, inject } from '@angular/core';
 import { BOARD_SIZE, WIN_LENGTH } from '../../models/game.models';
+import { BackendStatus } from '../../services/backend-status';
 import { GameStore } from '../../services/game-store';
 import { FirstPlayerPicker } from '../first-player-picker/first-player-picker';
 
@@ -16,11 +17,24 @@ import { FirstPlayerPicker } from '../first-player-picker/first-player-picker';
 
     <app-first-player-picker />
 
-    <button type="button" class="primary" [disabled]="store.busy()" (click)="store.newGame()">
-      {{ store.busy() ? 'Starting…' : 'Start' }}
-    </button>
+    @switch (backend.state()) {
+      @case ('ready') {
+        <button type="button" class="primary" [disabled]="store.busy()" (click)="store.newGame()">
+          {{ store.busy() ? 'Starting…' : 'Start' }}
+        </button>
+      }
+      @case ('checking') {
+        <button type="button" class="primary" disabled aria-busy="true">
+          <span class="spinner" aria-hidden="true"></span>Preparing the AI…
+        </button>
+      }
+      @case ('unreachable') {
+        <button type="button" class="primary" (click)="backend.check()">Try again</button>
+        <p class="error" role="alert">Connection error: the server is not responding.</p>
+      }
+    }
 
-    @if (store.error(); as message) {
+    @if (backend.state() === 'ready' && store.error(); as message) {
       <p class="error" role="alert">{{ message }}</p>
     }
   `,
@@ -38,10 +52,22 @@ import { FirstPlayerPicker } from '../first-player-picker/first-player-picker';
       margin: 0; padding: 8px 12px; border-radius: 10px;
       background: rgb(127 29 29 / 0.85); font-size: 0.9rem;
     }
+
+    .spinner {
+      display: inline-block; width: 0.9em; height: 0.9em; margin-right: 8px; vertical-align: -0.1em;
+      border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    @media (prefers-reduced-motion: reduce) { .spinner { animation-duration: 2.4s; } }
   `,
 })
 export class StartScreen {
   protected readonly store = inject(GameStore);
+  /** The Start button waits until the Backend answers (see {@link BackendStatus}). */
+  protected readonly backend = inject(BackendStatus);
   protected readonly boardSize = BOARD_SIZE;
   protected readonly winLength = WIN_LENGTH;
 }

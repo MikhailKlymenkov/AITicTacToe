@@ -86,6 +86,9 @@ Models are not kept in git, so a fresh clone has none until you run the training
 logs a warning and the AI plays with an untrained network, which makes legal but poor moves. A file that is not a
 model of this network (for example, one saved before the network was changed) stops the API at startup.
 
+`dotnet publish` copies the local `models/tictactoe-dqn.dat` into the published app, and in Production
+(`appsettings.Production.json`) the API reads it from there. Publishing without a trained model gives a warning.
+
 ## Running (development)
 
 ```bash
@@ -114,3 +117,12 @@ npm test
 
 Games are kept in memory. A game with no move for `Games:IdleTimeout` (default 24 hours) is removed,
 and an open tab showing it is told the game has expired. See `appsettings.json`.
+
+- **Backend address (frontend)** — in development the frontend calls its own origin and the dev server proxies
+  `/api` and `/hubs` to the backend. A production build (`ng build`) calls the backend at the address in
+  `src/environments/environment.production.ts`.
+- **`Cors:AllowedOrigins` (backend)** — the origins of a frontend hosted elsewhere, e.g. set
+  `Cors__AllowedOrigins__0=https://<frontend-host>` as an environment variable. Empty by default, which is all
+  development needs.
+- **`GET /api/health` (backend)** — answers `Healthy` once the AI model is loaded. The start screen asks it as soon
+  as it opens and enables Start when it answers, offering to try again if it doesn't.

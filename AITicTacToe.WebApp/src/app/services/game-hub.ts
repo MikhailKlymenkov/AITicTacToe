@@ -1,9 +1,10 @@
 import { Injectable } from '@angular/core';
 import { HubConnection, HubConnectionBuilder, HubConnectionState, LogLevel } from '@microsoft/signalr';
 import { Game } from '../models/game.models';
+import { environment } from '../../environments/environment';
 
-/** SignalR hub of the Backend (AITicTacToe.Api/Hubs/GameHub.cs). Proxied in development, like `/api`. */
-export const GAME_HUB_URL = '/hubs/game';
+/** SignalR hub of the Backend (AITicTacToe.Api/Hubs/GameHub.cs); addressed like {@link API_BASE_URL}. */
+export const GAME_HUB_URL = `${environment.backendUrl}/hubs/game`;
 
 /** Push channel for game changes the client did not request itself, such as AI moves. */
 @Injectable({ providedIn: 'root' })
