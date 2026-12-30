@@ -17,10 +17,15 @@ builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddOptions<GameOptions>()
     .BindConfiguration(GameOptions.Section)
     .Validate(o => o.IdleTimeout > TimeSpan.Zero && o.CleanupInterval > TimeSpan.Zero,
-        $"{GameOptions.Section}:IdleTimeout and {GameOptions.Section}:CleanupInterval must be positive.")    .ValidateOnStart();
+        $"{GameOptions.Section}:IdleTimeout and {GameOptions.Section}:CleanupInterval must be positive.")
+    .ValidateOnStart();
 
-// TEMPORARY: the center-seeking stub stands in for the AI Engine; replacing this line is all it takes to swap it.
-builder.Services.AddSingleton<IAiEngine, CenterSeekingAiEngine>();
+// The CNN + DQN AI Engine, playing the trained model from AiEngine:ModelPath.
+builder.Services.AddOptions<AiEngineOptions>()
+    .BindConfiguration(AiEngineOptions.Section)
+    .Validate(o => !string.IsNullOrWhiteSpace(o.ModelPath), $"{AiEngineOptions.Section}:ModelPath is required.")
+    .ValidateOnStart();
+builder.Services.AddSingleton<IAiEngine>(AiEngineFactory.Create);
 
 builder.Services.AddSingleton<IGameService, InMemoryGameService>();
 builder.Services.AddHostedService<GameCleanupWorker>();

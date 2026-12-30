@@ -424,3 +424,6 @@ FodyWeavers.xsd
 
 # Official VS Code C# Dev Kit Extension exclusion
 #*.lscache
+
+# Trained AI models and checkpoints: rebuilt locally with AITicTacToe.Training, not kept in git
+AITicTacToe/models/
